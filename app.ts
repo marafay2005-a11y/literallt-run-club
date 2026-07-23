@@ -15,7 +15,19 @@ dotenv.config();
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        scriptSrcElem: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "https:"],
+        connectSrc: ["'self'"],
+      },
+    },
+  }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -41,7 +53,18 @@ const sessionConfig: any = {
 
 if (process.env.NODE_ENV !== 'test') {
   const PgStore = connectPgSimple(session as any);
-  sessionConfig.store = new PgStore({ conString: process.env.DATABASE_URL });
+  sessionConfig.store = new PgStore({
+    conString: process.env.DATABASE_URL,
+    schemaName: 'public',
+    tableName: 'session',
+    pruneSessionInterval: 60,
+    ...(process.env.DATABASE_URL?.includes('sslmode=') && {
+      conObject: {
+        connectionString: process.env.DATABASE_URL,
+        ssl: { rejectUnauthorized: false }
+      }
+    })
+  });
 }
 
 app.set('trust proxy', 1);
