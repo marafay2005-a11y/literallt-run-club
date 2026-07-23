@@ -15,7 +15,8 @@ dotenv.config();
 
 const app = express();
 
-app.use(helmet({
+app.use(
+  helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -27,7 +28,9 @@ app.use(helmet({
         connectSrc: ["'self'"],
       },
     },
-  }));
+  })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -46,7 +49,7 @@ const sessionConfig: any = {
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: 'lax', // Relaxed to 'lax' so cookies attach properly on proxy/fetch requests
     maxAge: 1000 * 60 * 60 // 1 hour - custom inactivity implemented separately
   }
 };
@@ -57,6 +60,7 @@ if (process.env.NODE_ENV !== 'test') {
     conString: process.env.DATABASE_URL,
     schemaName: 'public',
     tableName: 'session',
+    createTableIfMissing: true,
     pruneSessionInterval: 60,
     ...(process.env.DATABASE_URL?.includes('sslmode=') && {
       conObject: {
@@ -87,16 +91,12 @@ const csrfProtection = process.env.NODE_ENV === 'test'
 app.use(csrfProtection);
 
 // Expose CSRF token endpoint for frontend to fetch and include with mutating requests
-app.get('/api/csrf-token', (req, res) => {
+app.get('/api/csrf-token', csrfProtection, (req, res) => {
   try {
-    const token = req.csrfToken ? req.csrfToken() : null;
+    const token = req.csrfToken();
     res.json({ csrfToken: token });
   } catch (e) {
-    // If csrf middleware is not attached yet (e.g., for public GETs), generate a token by temporarily calling middleware
-    csrf({ cookie: false })(req as any, res as any, () => {
-      const token = (req as any).csrfToken ? (req as any).csrfToken() : null;
-      res.json({ csrfToken: token });
-    });
+    res.status(500).json({ error: 'Failed to generate CSRF token' });
   }
 });
 
