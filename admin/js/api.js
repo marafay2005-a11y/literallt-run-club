@@ -19,14 +19,12 @@ const API = {
   redirectToLoginIfNeeded() {
     try {
       const currentPath = window.location.pathname;
-      const LOGIN_PATH = '/admin/login.html'; // adjust if your login path is different
+      const LOGIN_PATH = '/admin/login.html'; // your login path
 
-      // Only redirect if we are NOT already on the login page
       if (currentPath !== LOGIN_PATH) {
         window.location.href = LOGIN_PATH;
       }
     } catch (e) {
-      // In non-browser environments, just ignore
       console.error('Redirect to login failed:', e);
     }
   },
@@ -96,13 +94,13 @@ const API = {
         credentials: 'include'
       });
 
-      // Handle session timeout (401 = unauthenticated, 440 = inactivity timeout)
+      // Session timeout handling
       if (response.status === 401 || response.status === 440) {
         this.redirectToLoginIfNeeded();
         throw new Error('Session expired. Redirecting to login.');
       }
 
-      // Handle forbidden (403)
+      // Forbidden
       if (response.status === 403) {
         throw new Error('Access denied. You do not have permission to perform this action.');
       }
@@ -132,288 +130,180 @@ const API = {
     }
   },
 
-  /**
-   * GET request
-   */
   async get(endpoint) {
     return this.request(endpoint, { method: 'GET' });
   },
 
-  /**
-   * POST request
-   */
   async post(endpoint, body) {
     return this.request(endpoint, { method: 'POST', body });
   },
 
-  /**
-   * PATCH request
-   */
   async patch(endpoint, body) {
     return this.request(endpoint, { method: 'PATCH', body });
   },
 
-  /**
-   * DELETE request
-   */
   async delete(endpoint) {
     return this.request(endpoint, { method: 'DELETE' });
   },
 
-  /**
-   * LOGIN - POST /api/admin/login
-   */
+  // Auth endpoints
   async login(email, password, totp = null) {
     const body = { email, password };
     if (totp) body.token = totp;
     return this.post('/api/admin/login', body);
   },
 
-  /**
-   * LOGOUT - POST /api/admin/logout
-   */
   async logout() {
     return this.post('/api/admin/logout', {});
   },
 
-  /**
-   * CHECK SESSION - GET /api/admin/session
-   */
   async checkSession() {
     return this.get('/api/admin/session');
   },
 
-  /**
-   * TOTP SETUP - GET /api/admin/protected/totp/setup
-   */
+  // TOTP
   async setupTotp() {
     return this.get('/api/admin/protected/totp/setup');
   },
 
-  /**
-   * TOTP ENABLE - POST /api/admin/protected/totp/enable
-   */
   async enableTotp(token) {
     return this.post('/api/admin/protected/totp/enable', { token });
   },
 
-  /**
-   * GET EVENTS - GET /api/events
-   */
+  // Events
   async getEvents() {
     return this.get('/api/events');
   },
 
-  /**
-   * CREATE EVENT - POST /api/admin/protected/events
-   */
   async createEvent(body) {
     return this.post('/api/admin/protected/events', body);
   },
 
-  /**
-   * UPDATE EVENT - PATCH /api/admin/protected/events/:id
-   */
   async updateEvent(id, body) {
     return this.patch(`/api/admin/protected/events/${id}`, body);
   },
 
-  /**
-   * DELETE EVENT - DELETE /api/admin/protected/events/:id
-   */
   async deleteEvent(id, password) {
-    return this.request(`/api/admin/protected/events/${id}`, { 
-      method: 'DELETE', 
-      body: { password } 
+    return this.request(`/api/admin/protected/events/${id}`, {
+      method: 'DELETE',
+      body: { password }
     });
   },
 
-  /**
-   * GET MERCHANDISE - GET /api/merchandise
-   */
+  // Merchandise
   async getMerchandise() {
     return this.get('/api/merchandise');
   },
 
-  /**
-   * CREATE MERCHANDISE - POST /api/admin/protected/merchandise
-   */
   async createMerchandise(body) {
     return this.post('/api/admin/protected/merchandise', body);
   },
 
-  /**
-   * UPDATE MERCHANDISE - PATCH /api/admin/protected/merchandise/:id
-   */
   async updateMerchandise(id, body) {
     return this.patch(`/api/admin/protected/merchandise/${id}`, body);
   },
 
-  /**
-   * DELETE MERCHANDISE - DELETE /api/admin/protected/merchandise/:id
-   */
   async deleteMerchandise(id) {
     return this.delete(`/api/admin/protected/merchandise/${id}`);
   },
 
-  /**
-   * GET ORDERS - GET /api/admin/protected/orders
-   */
+  // Orders
   async getOrders() {
     return this.get('/api/admin/protected/orders');
   },
 
-  /**
-   * UPDATE ORDER STATUS - PATCH /api/admin/protected/orders/:id
-   */
   async updateOrderStatus(id, status) {
     return this.patch(`/api/admin/protected/orders/${id}`, { status });
   },
 
-  /**
-   * GET MEMBERSHIPS - GET /api/admin/protected/memberships
-   */
+  // Memberships
   async getMemberships() {
     return this.get('/api/admin/protected/memberships');
   },
 
-  /**
-   * UPDATE MEMBERSHIP - PATCH /api/admin/protected/memberships/:id
-   */
   async updateMembership(id, body) {
     return this.patch(`/api/admin/protected/memberships/${id}`, body);
   },
 
-  /**
-   * GET GALLERY - GET /api/admin/protected/gallery
-   */
+  // Gallery
   async getGallery() {
     return this.get('/api/admin/protected/gallery');
   },
 
-  /**
-   * CREATE GALLERY ITEM - POST /api/admin/protected/gallery
-   */
   async createGalleryItem(body) {
     return this.post('/api/admin/protected/gallery', body);
   },
 
-  /**
-   * DELETE GALLERY ITEM - DELETE /api/admin/protected/gallery/:id
-   */
   async deleteGalleryItem(id) {
     return this.delete(`/api/admin/protected/gallery/${id}`);
   },
 
-  /**
-   * GET TIMELINE - GET /api/admin/protected/timeline
-   */
+  // Timeline
   async getTimeline() {
     return this.get('/api/admin/protected/timeline');
   },
 
-  /**
-   * CREATE TIMELINE ENTRY - POST /api/admin/protected/timeline
-   */
   async createTimelineEntry(body) {
     return this.post('/api/admin/protected/timeline', body);
   },
 
-  /**
-   * UPDATE TIMELINE ENTRY - PATCH /api/admin/protected/timeline/:id
-   */
   async updateTimelineEntry(id, body) {
     return this.patch(`/api/admin/protected/timeline/${id}`, body);
   },
 
-  /**
-   * DELETE TIMELINE ENTRY - DELETE /api/admin/protected/timeline/:id
-   */
   async deleteTimelineEntry(id) {
     return this.delete(`/api/admin/protected/timeline/${id}`);
   },
 
-  /**
-   * GET TEAM - GET /api/admin/protected/team
-   */
+  // Team
   async getTeam() {
     return this.get('/api/admin/protected/team');
   },
 
-  /**
-   * CREATE TEAM MEMBER - POST /api/admin/protected/team
-   */
   async createTeamMember(body) {
     return this.post('/api/admin/protected/team', body);
   },
 
-  /**
-   * UPDATE TEAM MEMBER - PATCH /api/admin/protected/team/:id
-   */
   async updateTeamMember(id, body) {
     return this.patch(`/api/admin/protected/team/${id}`, body);
   },
 
-  /**
-   * DELETE TEAM MEMBER - DELETE /api/admin/protected/team/:id
-   */
   async deleteTeamMember(id) {
     return this.delete(`/api/admin/protected/team/${id}`);
   },
 
-  /**
-   * GET ANNOUNCEMENTS - GET /api/admin/protected/announcements
-   */
+  // Announcements
   async getAnnouncements() {
     return this.get('/api/admin/protected/announcements');
   },
 
-  /**
-   * CREATE ANNOUNCEMENT - POST /api/admin/protected/announcements
-   */
   async createAnnouncement(body) {
     return this.post('/api/admin/protected/announcements', body);
   },
 
-  /**
-   * UPDATE ANNOUNCEMENT - PATCH /api/admin/protected/announcements/:id
-   */
   async updateAnnouncement(id, body) {
     return this.patch(`/api/admin/protected/announcements/${id}`, body);
   },
 
-  /**
-   * DELETE ANNOUNCEMENT - DELETE /api/admin/protected/announcements/:id
-   */
   async deleteAnnouncement(id) {
     return this.delete(`/api/admin/protected/announcements/${id}`);
   },
 
-  /**
-   * GET SETTINGS - GET /api/admin/protected/settings
-   */
+  // Settings
   async getSettings() {
     return this.get('/api/admin/protected/settings');
   },
 
-  /**
-   * UPDATE SETTINGS - PATCH /api/admin/protected/settings
-   */
   async updateSettings(body) {
     return this.patch('/api/admin/protected/settings', body);
   },
 
-  /**
-   * GET AUDIT LOGS - GET /api/admin/protected/audit-logs
-   */
+  // Audit logs
   async getAuditLogs() {
     return this.get('/api/admin/protected/audit-logs');
   },
 
-  /**
-   * IMAGE UPLOAD - POST /api/admin/protected/uploads
-   * FormData with 'file' field
-   */
+  // Image upload
   async uploadImage(file) {
     const formData = new FormData();
     formData.append('file', file);

@@ -49,7 +49,7 @@ const sessionConfig: session.SessionOptions = {
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production', // true on Render
+    secure: false,
     sameSite: 'lax',
     maxAge: 1000 * 60 * 60, // 1 hour
   },
