@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events — Wah Run Club Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏃</div>
+      <h2>Wah Run Club</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="events.html" class="nav-item active" data-page="events">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Events</span>
+      </a>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🛍️</span>
+        <span class="nav-label">Merchandise</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Orders</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Memberships</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🖼️</span>
+        <span class="nav-label">Gallery</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">Timeline</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">Team</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📢</span>
+        <span class="nav-label">Announcements</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Audit Logs</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" data-action="logout">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Top Navbar -->
+    <header class="admin-navbar">
+      <div class="navbar-breadcrumb">
+        <h1>Events</h1>
+        <p class="navbar-user">Manage all running club events</p>
+      </div>
+      <div class="navbar-right">
+        <button class="btn-primary" id="createEventBtn">
+          <span>+ New Event</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="dashboard-content">
+      <!-- Events Table -->
+      <div class="table-card">
+        <div id="eventsTableContainer">
+          <p class="loading">Loading events...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create/Edit Event Modal -->
+  <div class="modal" id="eventModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="eventModalTitle">New Event</h2>
+        <button class="modal-close" data-close="eventModal">&times;</button>
+      </div>
+
+      <form id="eventForm" class="modal-form">
+        <div class="form-group">
+          <label for="eventTitle">Event Title *</label>
+          <input type="text" id="eventTitle" name="title" placeholder="Morning 5K Run" required>
+        </div>
+
+        <div class="form-group">
+          <label for="eventDescription">Description *</label>
+          <textarea id="eventDescription" name="description" placeholder="Event details..." rows="4" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventDate">Date & Time *</label>
+            <input type="datetime-local" id="eventDate" name="datetime" required>
+          </div>
+          <div class="form-group">
+            <label for="eventSlots">Total Slots *</label>
+            <input type="number" id="eventSlots" name="totalSlots" min="1" placeholder="50" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventImage">Image URL</label>
+          <input type="url" id="eventImage" name="imageUrl" placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="form-group checkbox">
+          <input type="checkbox" id="eventCountdown" name="enableCountdown">
+          <label for="eventCountdown">Enable countdown timer</label>
+        </div>
+
+        <div id="eventError" class="error-msg hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="eventModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Registrations Modal -->
+  <div class="modal" id="registrationsModal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2 id="registrationsTitle">Registrations</h2>
+        <button class="modal-close" data-close="registrationsModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="registrations-controls">
+          <input type="text" id="registrationsSearch" placeholder="Search by name or email..." class="search-input">
+          <button class="btn-secondary" id="exportXlsBtn">📊 Export XLS</button>
+        </div>
+
+        <div id="registrationsTableContainer">
+          <p class="loading">Loading registrations...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="deleteConfirmModal">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h2>Delete Event</h2>
+        <button class="modal-close" data-close="deleteConfirmModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p>Are you sure you want to delete this event? This cannot be undone.</p>
+        <p id="deleteEventName" style="font-weight: 600; color: var(--forest);"></p>
+
+        <div class="form-group">
+          <label for="deletePassword">Enter your password to confirm:</label>
+          <input type="password" id="deletePassword" placeholder="••••••••">
+        </div>
+
+        <div id="deleteError" class="error-msg hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="deleteConfirmModal">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/events.js"></script>
+</body>
+</html>

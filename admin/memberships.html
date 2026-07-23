@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memberships Management — Wah Run Club Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo">🏃</div><h2>Wah Run Club</h2></div>
+    <nav class="sidebar-nav" aria-label="Admin navigation">
+      <a href="dashboard.html" class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></a>
+      <a href="events.html" class="nav-item active" data-page="events"><span class="nav-icon">📅</span><span class="nav-label">Events</span></a>
+      <a href="merchandise.html" class="nav-item active" data-page="merchandise"><span class="nav-icon">🛍️</span><span class="nav-label">Merchandise</span></a>
+      <a href="orders.html" class="nav-item active" data-page="orders"><span class="nav-icon">📦</span><span class="nav-label">Orders</span></a>
+      <a href="memberships.html" class="nav-item active" data-page="memberships" aria-current="page"><span class="nav-icon">👥</span><span class="nav-label">Memberships</span></a>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">🖼️</span><span class="nav-label">Gallery</span></button>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">📍</span><span class="nav-label">Timeline</span></button>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">🤝</span><span class="nav-label">Team</span></button>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">📢</span><span class="nav-label">Announcements</span></button>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
+      <button class="nav-item disabled" type="button" title="Coming soon"><span class="nav-icon">📋</span><span class="nav-label">Audit Logs</span></button>
+    </nav>
+    <div class="sidebar-footer"><button class="btn-logout" type="button" data-action="logout"><span class="nav-icon">🚪</span><span class="nav-label">Sign Out</span></button></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-navbar">
+      <div class="navbar-breadcrumb"><h1>Memberships Management</h1><p class="navbar-user" id="userGreeting">Review membership applications</p></div>
+      <div class="navbar-right"><details><summary class="navbar-profile"><span class="profile-avatar">👤</span><span class="profile-name" id="userEmail">Admin</span></summary><button class="btn-logout" type="button" data-action="logout">Sign Out</button></details></div>
+    </header>
+    <div class="dashboard-content">
+      <section class="registrations-controls" aria-label="Membership filters">
+        <input class="search-input" id="membershipSearch" type="search" placeholder="Search name, email, or phone..." autocomplete="off">
+        <select class="search-input" id="membershipStatusFilter" aria-label="Filter by application status"><option value="ALL">All statuses</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select>
+      </section>
+      <section class="table-card" aria-live="polite"><div id="membershipsTableContainer"><p class="loading">Loading applications...</p></div></section>
+    </div>
+  </main>
+  <div class="modal modal-overlay" id="membershipModal" role="dialog" aria-modal="true" aria-labelledby="membershipModalTitle">
+    <div class="modal-content modal-large">
+      <div class="modal-header"><h2 id="membershipModalTitle">Membership Application</h2><button class="modal-close" type="button" data-close="membershipModal" aria-label="Close">&times;</button></div>
+      <div class="modal-body" id="membershipDetailContent"></div>
+      <form class="modal-form" id="membershipStatusForm">
+        <div class="form-group"><label for="membershipStatus">Application Status</label><select class="search-input" id="membershipStatus"><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select></div>
+        <div class="form-group"><label for="membershipAdminNotes">Admin Notes (optional)</label><textarea id="membershipAdminNotes" rows="3" maxlength="2000"></textarea></div>
+        <div class="error-msg hidden" id="membershipStatusError" role="alert"></div>
+        <div class="modal-footer"><button class="btn-secondary" type="button" data-close="membershipModal">Close</button><button class="btn-primary" type="submit">Update Application</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/memberships.js"></script>
+</body>
+</html>

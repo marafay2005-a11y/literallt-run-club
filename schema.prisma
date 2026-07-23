@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id               String   @id @default(cuid())
+  title            String
+  description      String?
+  datetime         DateTime
+  imageUrl         String?
+  totalSlots       Int
+  registeredSlots  Int      @default(0)
+  isActive         Boolean  @default(true)
+  enableCountdown  Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  registrations    EventRegistration[]
+}
+
+model EventRegistration {
+  id                  String   @id @default(cuid())
+  name                String
+  email               String
+  phone               String
+  event               Event    @relation(fields: [eventId], references: [id])
+  eventId             String
+  registrationNumber  String   @unique
+  createdAt           DateTime @default(now())
+}
+
+model Merchandise {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  stockVolume Int
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  phone          String
+  shippingAddr   String
+  merchandise    Merchandise @relation(fields: [merchId], references: [id])
+  merchId        String
+  paymentMethod  PaymentMethod
+  status         OrderStatus @default(PENDING)
+  createdAt      DateTime @default(now())
+}
+
+enum PaymentMethod {
+  COD
+  EASYPaisa
+  JAZZCash
+  VISA
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Membership {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  whatsappNumber String
+  paymentStatus  String
+  approvalStatus String   @default("PENDING")
+  createdAt      DateTime @default(now())
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  totpSecret   String?
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminEmail String?
+  action     String
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+}
+
+model Setting {
+  id    Int    @id @default(1)
+  email String?
+  phone String?
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  title     String?
+  imageUrl  String
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model TimelineEntry {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  date      DateTime
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String?
+  bio       String?
+  avatarUrl String?
+  socialLinks Json?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

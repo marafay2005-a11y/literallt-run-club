@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Wah Run Club Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏃</div>
+      <h2>Wah Run Club</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Events</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🛍️</span>
+        <span class="nav-label">Merchandise</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Orders</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Memberships</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🖼️</span>
+        <span class="nav-label">Gallery</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">Timeline</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">Team</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📢</span>
+        <span class="nav-label">Announcements</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </button>
+      <button class="nav-item disabled" title="Coming soon">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Audit Logs</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" data-action="logout">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Top Navbar -->
+    <header class="admin-navbar">
+      <div class="navbar-breadcrumb">
+        <h1>Dashboard</h1>
+        <p id="userGreeting" class="navbar-user">Welcome!</p>
+      </div>
+      <div class="navbar-right">
+        <button class="navbar-profile" id="profileBtn">
+          <span class="profile-avatar">👤</span>
+          <span class="profile-name" id="userEmail">Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      <!-- Statistics Grid -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon events">📅</div>
+          <div class="stat-info">
+            <p class="stat-label">Total Events</p>
+            <h3 class="stat-value" id="totalEvents">0</h3>
+            <p class="stat-meta">Upcoming & Past</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon registrations">👟</div>
+          <div class="stat-info">
+            <p class="stat-label">Registrations</p>
+            <h3 class="stat-value" id="totalRegistrations">0</h3>
+            <p class="stat-meta">Total signups</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orders">📦</div>
+          <div class="stat-info">
+            <p class="stat-label">Merchandise Orders</p>
+            <h3 class="stat-value" id="totalOrders">0</h3>
+            <p class="stat-meta">All statuses</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon members">👥</div>
+          <div class="stat-info">
+            <p class="stat-label">Active Members</p>
+            <h3 class="stat-value" id="totalMembers">0</h3>
+            <p class="stat-meta">Paid memberships</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <div class="activity-grid">
+        <!-- Recent Registrations -->
+        <section class="activity-card">
+          <div class="activity-header">
+            <h2>Recent Registrations</h2>
+            <a href="events.html" class="link-small">View all →</a>
+          </div>
+          <div class="activity-list" id="recentRegistrations">
+            <p class="loading">Loading registrations...</p>
+          </div>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="activity-card">
+          <div class="activity-header">
+            <h2>Recent Orders</h2>
+            <a href="orders.html" class="link-small">View all →</a>
+          </div>
+          <div class="activity-list" id="recentOrders">
+            <p class="loading">Loading orders...</p>
+          </div>
+        </section>
+
+        <!-- Recent Memberships -->
+        <section class="activity-card">
+          <div class="activity-header">
+            <h2>Recent Memberships</h2>
+            <a href="memberships.html" class="link-small">View all →</a>
+          </div>
+          <div class="activity-list" id="recentMemberships">
+            <p class="loading">Loading memberships...</p>
+          </div>
+        </section>
+
+        <!-- Recent Announcements -->
+        <section class="activity-card">
+          <div class="activity-header">
+            <h2>Recent Announcements</h2>
+            <a href="announcements.html" class="link-small">View all →</a>
+          </div>
+          <div class="activity-list" id="recentAnnouncements">
+            <p class="loading">Loading announcements...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
