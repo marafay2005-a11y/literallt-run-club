@@ -14,6 +14,24 @@ const API = {
   csrfTokenPromise: null,
 
   /**
+   * Helper: redirect to login only if not already there
+   */
+  redirectToLoginIfNeeded() {
+    try {
+      const currentPath = window.location.pathname;
+      const LOGIN_PATH = '/admin/login.html'; // adjust if your login path is different
+
+      // Only redirect if we are NOT already on the login page
+      if (currentPath !== LOGIN_PATH) {
+        window.location.href = LOGIN_PATH;
+      }
+    } catch (e) {
+      // In non-browser environments, just ignore
+      console.error('Redirect to login failed:', e);
+    }
+  },
+
+  /**
    * Fetch and cache CSRF token
    */
   async getCsrfToken() {
@@ -80,7 +98,7 @@ const API = {
 
       // Handle session timeout (401 = unauthenticated, 440 = inactivity timeout)
       if (response.status === 401 || response.status === 440) {
-        window.location.href = '/admin/login.html';
+        this.redirectToLoginIfNeeded();
         throw new Error('Session expired. Redirecting to login.');
       }
 
@@ -412,7 +430,7 @@ const API = {
     });
 
     if (response.status === 401 || response.status === 440) {
-      window.location.href = '/admin/login.html';
+      this.redirectToLoginIfNeeded();
       throw new Error('Session expired. Redirecting to login.');
     }
 
