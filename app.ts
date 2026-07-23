@@ -56,31 +56,16 @@ const sessionConfig: session.SessionOptions = {
 };
 
 if (process.env.NODE_ENV !== 'test') {
-  const PgStore = connectPgSimple(session);
-
-  const databaseUrl = process.env.DATABASE_URL;
-
-  if (!databaseUrl) {
-    console.warn('DATABASE_URL is not set. Falling back to MemoryStore for sessions.');
-  } else {
-    try {
-      /**
-       * Important:
-       * - DATABASE_URL can include "?sslmode=require" for Prisma.
-       * - For node-postgres, we prefer an explicit ssl object.
-       *   If you see conflicts, you can strip sslmode from DATABASE_URL for the pool
-       *   and rely on ssl: { rejectUnauthorized: false } here.[web:36]
-       */
+  try {
+    const PgStore = connectPgSimple(session as any);
+    const databaseUrl = process.env.DATABASE_URL;
+    
+    if (databaseUrl) {
       const pool = new Pool({
         connectionString: databaseUrl,
-        ssl: {
-          // On Render / many managed Postgres providers, this avoids cert issues.
-          // If you have CA certs, replace with { ca: fs.readFileSync('path/to/ca.pem') } etc.[web:36]
-          rejectUnauthorized: false,
-        },
-        // Optional: tune pool if needed
+        ssl: { rejectUnauthorized: false },
         max: 10,
-        idleTimeoutMillis: 30000,
+        idleTimeoutMillis: 30000
       });
 
       sessionConfig.store = new PgStore({
@@ -88,18 +73,18 @@ if (process.env.NODE_ENV !== 'test') {
         schemaName: 'public',
         tableName: 'session',
         createTableIfMissing: true,
-        pruneSessionInterval: 60,
+        pruneSessionInterval: 60
       });
-
       console.log('PostgreSQL session store initialized with SSL.');
-    } catch (err) {
-      console.error('Failed to initialize PostgreSQL session store, falling back to MemoryStore:', err);
-      // Leave sessionConfig.store undefined -> express-session uses in-memory store
+    } else {
+      console.warn('DATABASE_URL is missing. Using default MemoryStore for sessions.');
     }
+  } catch (err) {
+    console.error('Failed to initialize PostgreSQL session store, using MemoryStore:', err);
   }
 }
 
-// Required when behind Render’s proxy so secure cookies & IPs work correctly.[web:32]
+// Required when behind Render’s proxy so secure cookies & IPs work correctly.
 app.set('trust proxy', 1);
 
 app.use(session(sessionConfig));
@@ -222,4 +207,10 @@ app.use((err: any, req: express.Request, res: express.Response, _next: express.N
     return res.status(500).json({ error: 'Internal server error' });
   }
 
-  const p500 
+  const p500 = path.join(PUBLIC_DIR, '500.html');
+  if (fs.existsSync(p500)) return res.status(500).sendFile(p500);
+
+  res.status(500).send('<h1>500 Internal Server Error</h1><p>Something went wrong.</p>');
+});
+
+export default app;
